@@ -42,6 +42,8 @@ interface AgentConfig {
   enabled: boolean;
   knob_effort: boolean;
   knob_press_toggle: boolean;
+  wiggle_focus: boolean;
+  wiggle_sensitivity: number;
   lighting: boolean;
   progress_bar: boolean;
   effort_leds: boolean;
@@ -60,7 +62,7 @@ interface AgentConfig {
 }
 
 type BoolKey = {
-  [K in keyof AgentConfig]: AgentConfig[K] extends boolean ? K : never;
+  [K in keyof AgentConfig]-?: AgentConfig[K] extends boolean ? K : never;
 }[keyof AgentConfig];
 
 const STATUSES: AgentStatus[] = ['idle', 'thinking', 'tool', 'waiting', 'done', 'error'];
@@ -609,6 +611,32 @@ export const AgentPanel: React.FC = () => {
                 >
                   <Switch checked={config.knob_press_toggle} onChange={toggle('knob_press_toggle')} />
                 </Row>
+                <Row
+                  dim={masterOff}
+                  title={t('来回快转唤起 Codex', 'Wiggle to bring up Codex')}
+                  desc={t('强度模式下快速上下来回转旋钮，把 Codex 拉到前台（强度不变）', 'Quickly turn the knob back and forth in effort mode to bring Codex to the front (effort unchanged)')}
+                >
+                  <Switch checked={config.wiggle_focus ?? true} onChange={toggle('wiggle_focus')} />
+                </Row>
+                <div className={`space-y-2 pt-3 ${masterOff || config.wiggle_focus === false ? 'opacity-50' : ''}`}>
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-zinc-400">{t('唤起灵敏度', 'Wiggle sensitivity')}</span>
+                    <span className="font-mono text-cyan-400 font-semibold">{config.wiggle_sensitivity ?? 5}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={10}
+                    step={1}
+                    value={config.wiggle_sensitivity ?? 5}
+                    onChange={(e) => saveDebounced({ wiggle_sensitivity: parseInt(e.target.value, 10) })}
+                    className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none"
+                  />
+                  <div className="flex justify-between text-[10px] text-zinc-500">
+                    <span>{t('迟钝：来回 5 次', 'Low: 5 reversals')}</span>
+                    <span>{t('灵敏：来回 2 次', 'High: 2 reversals')}</span>
+                  </div>
+                </div>
               </Card>
 
               {/* Lighting */}

@@ -30,6 +30,7 @@ LEVEL_COLORS = [(0, 200, 255), (0, 255, 120), (255, 220, 0), (255, 110, 0), (255
 DEFAULT_CONFIG = {
     "enabled": True,
     "knob_effort": True, "knob_press_toggle": True,
+    "wiggle_focus": True, "wiggle_sensitivity": 5, "codex_path": "",
     "lighting": True, "progress_bar": True, "effort_leds": True, "status_colors": True, "mode_indicator": True,
     "agent_claude": False, "agent_codex_desktop": True, "agent_codex_cli": True,
     "cli_shortcut_up": "alt+.", "cli_shortcut_down": "alt+,",
@@ -436,6 +437,81 @@ def send_combo(vks):
     for vk in vks: user32.keybd_event(vk, 0, 0x1 if vk in EXTENDED else 0, MARK); time.sleep(0.005)
     for vk in reversed(vks): user32.keybd_event(vk, 0, (0x1 if vk in EXTENDED else 0) | 0x2, MARK)
 
+# ---------------------------------------------------------------- wiggle -> focus Codex
+_wig = deque(maxlen=16)
+WIG_R = [5, 5, 4, 4, 3, 3, 3, 2, 2, 2]
+
+def wiggle_params():
+    s = max(1, min(10, int(CFG.get("wiggle_sensitivity", 5) or 5)))
+    return WIG_R[s - 1], 0.6 + 0.06 * s
+
+def wiggle_check(step, level_before):
+    """记录一次转动；检测到快速来回转动返回手势开始前的强度，否则 None"""
+    if not CFG.get("wiggle_focus", True): return None
+    now = time.time(); need, win = wiggle_params()
+    _wig.append((now, step, level_before))
+    while _wig and now - _wig[0][0] > win: _wig.popleft()
+    ev = list(_wig); rev = sum(1 for a, b in zip(ev, ev[1:]) if a[1] != b[1])
+    if rev >= need:
+        start = ev[0][2]; _wig.clear(); return start
+    return None
+
+WNDENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+for _f in ("IsWindowVisible", "GetWindowTextLengthW", "IsIconic", "BringWindowToTop", "SetForegroundWindow"):
+    getattr(user32, _f).argtypes = [wt.HWND]
+user32.GetWindow.argtypes = [wt.HWND, wt.UINT]; user32.GetWindow.restype = wt.HWND
+user32.ShowWindow.argtypes = [wt.HWND, ctypes.c_int]
+user32.SetActiveWindow.argtypes = [wt.HWND]; user32.SetActiveWindow.restype = wt.HWND
+user32.GetForegroundWindow.restype = wt.HWND
+user32.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
+user32.EnumWindows.argtypes = [WNDENUMPROC, wt.LPARAM]
+user32.AttachThreadInput.argtypes = [wt.DWORD, wt.DWORD, wt.BOOL]
+kernel32.OpenProcess.restype = wt.HANDLE
+kernel32.QueryFullProcessImageNameW.argtypes = [wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)]
+kernel32.CloseHandle.argtypes = [wt.HANDLE]
+
+def hwnd_exe(hwnd):
+    pid = wt.DWORD(); user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    h = kernel32.OpenProcess(0x1000, False, pid.value)
+    if not h: return ""
+    buf = ctypes.create_unicode_buffer(1024); n = wt.DWORD(1024)
+    kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)); kernel32.CloseHandle(h)
+    return buf.value
+
+def find_codex_window():
+    found = []
+    def cb(hwnd, _):
+        if not user32.IsWindowVisible(hwnd) or user32.GetWindow(hwnd, 4): return True  # GW_OWNER
+        if user32.GetWindowTextLengthW(hwnd) == 0: return True
+        exe = hwnd_exe(hwnd)
+        if exe and is_codex_desktop(exe): found.append((hwnd, exe)); return False
+        return True
+    user32.EnumWindows(WNDENUMPROC(cb), 0)
+    return found[0] if found else (None, "")
+
+def focus_codex():
+    try:
+        hwnd, exe = find_codex_window()
+        if not hwnd:
+            path = CFG.get("codex_path") or ""
+            if path and os.path.exists(path):
+                dbg(f"wiggle: launch {path}"); subprocess.Popen([path], cwd=os.path.dirname(path))
+            else: dbg("wiggle: codex window not found")
+            return
+        if exe and CFG.get("codex_path") != exe:
+            CFG["codex_path"] = exe; save_config()
+        if user32.IsIconic(hwnd): user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        fg = user32.GetForegroundWindow()
+        cur = kernel32.GetCurrentThreadId()
+        fg_tid = user32.GetWindowThreadProcessId(fg, None) if fg else 0
+        attached = bool(fg_tid and fg_tid != cur and user32.AttachThreadInput(cur, fg_tid, True))
+        user32.keybd_event(0x12, 0, 0, MARK); user32.keybd_event(0x12, 0, 0x2, MARK)  # 解除前台锁
+        user32.BringWindowToTop(hwnd); user32.SetForegroundWindow(hwnd); user32.SetActiveWindow(hwnd)
+        if attached: user32.AttachThreadInput(cur, fg_tid, False)
+        dbg(f"wiggle: focus codex ok={user32.GetForegroundWindow() == hwnd}")
+    except Exception as e:
+        dbg(f"wiggle: focus error {e}")
+
 def knob(vk):
     """返回 True 表示吞掉该按键"""
     if not CFG["enabled"]: return False
@@ -446,6 +522,16 @@ def knob(vk):
             S["flash"] = time.time(); save_state(); dbg(f"knob press -> mode {S['mode']}"); return True
         if not CFG["knob_effort"] or S["mode"] != "effort": return False
         step = 1 if vk == VK_VOLUME_UP else -1
+        before = S["level"]
+        start = wiggle_check(step, before)
+        if start is not None:
+            S["level"] = start; S["flash"] = time.time(); save_state()
+    if start is not None:
+        dbg(f"wiggle -> focus codex, level back to {LEVELS[start]}")
+        schedule_codex_effort()
+        threading.Thread(target=focus_codex, daemon=True).start()
+        return True
+    with lock:
         new = max(0, min(4, S["level"] + step)); changed = new != S["level"]
         S["level"] = new; S["flash"] = time.time(); save_state()
     dbg(f"knob {'up' if step > 0 else 'down'} -> {LEVELS[S['level']]}")
