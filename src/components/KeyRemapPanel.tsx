@@ -17,6 +17,47 @@ import {
   type KeyRecord,
   type HIDUsageItem,
 } from '../types/hid';
+import { t, useLang } from '../i18n';
+
+// Bilingual display labels; keys stay English because they are used in logic.
+// Functions (not constants) so labels are evaluated at render time in the current language.
+const categoryLabel = (cat: string): string => {
+  const labels: Record<string, string> = {
+    All: t('全部', 'All'),
+    Standard: t('标准', 'Standard'),
+    Modifiers: t('修饰键', 'Modifiers'),
+    Function: t('功能键', 'Function'),
+    Navigation: t('导航', 'Navigation'),
+    Media: t('媒体', 'Media'),
+    Special: t('特殊', 'Special'),
+  };
+  return labels[cat] ?? cat;
+};
+
+const presetLabel = (label: string): string => {
+  const labels: Record<string, string> = {
+    Copy: t('复制', 'Copy'),
+    Paste: t('粘贴', 'Paste'),
+    Cut: t('剪切', 'Cut'),
+    Undo: t('撤销', 'Undo'),
+    Redo: t('重做', 'Redo'),
+    Save: t('保存', 'Save'),
+    'Select All': t('全选', 'Select All'),
+    Find: t('查找', 'Find'),
+    'New Tab': t('新建标签页', 'New Tab'),
+    'Close Tab': t('关闭标签页', 'Close Tab'),
+    Refresh: t('刷新', 'Refresh'),
+    'Dev Tools': t('开发者工具', 'Dev Tools'),
+    Screenshot: t('截图', 'Screenshot'),
+    'Task Manager': t('任务管理器', 'Task Manager'),
+    'Lock Screen': t('锁屏', 'Lock Screen'),
+    'File Explorer': t('文件资源管理器', 'File Explorer'),
+    'Run Dialog': t('运行对话框', 'Run Dialog'),
+    'Alt+F4': t('关闭窗口', 'Alt+F4'),
+    'Alt+Tab': t('切换窗口', 'Alt+Tab'),
+  };
+  return labels[label] ?? label;
+};
 
 interface KeyRemapPanelProps {
   selectedMatrixIdx: number | null;
@@ -37,6 +78,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
   onResetKey,
   onResetAll,
 }) => {
+  useLang();
   const [remapMode, setRemapMode] = useState<'single' | 'shortcut' | 'presets'>('single');
   const [activeCategory, setActiveCategory] = useState<string>('Standard');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -79,11 +121,11 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
     return (
       <div className="bg-[#111111] border border-[#222222] rounded-2xl p-6 flex flex-col items-center justify-center min-h-[220px]">
         <div className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase mb-1">
-          KEYMAP &amp; SHORTCUT INSPECTOR
+          {t('按键映射与快捷键检查器', 'KEYMAP & SHORTCUT INSPECTOR')}
         </div>
-        <h3 className="text-base font-bold text-white mb-1">No Physical Key Selected</h3>
+        <h3 className="text-base font-bold text-white mb-1">{t('未选择物理按键', 'No Physical Key Selected')}</h3>
         <p className="text-xs text-zinc-400 max-w-sm text-center">
-          Click any key on the physical keyboard layout above to remap it to a single key or a custom key combination/shortcut.
+          {t('点击上方键盘布局中的任意按键，可将其改为单个按键或自定义组合键/快捷键。', 'Click any key on the physical keyboard layout above to remap it to a single key or a custom key combination/shortcut.')}
         </p>
 
         <div className="mt-4 pt-3 border-t border-[#1c1c1c] flex items-center gap-3">
@@ -91,7 +133,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
             onClick={onSwapWinAlt}
             className="btn-segment-inactive px-4 py-2 rounded-lg text-xs font-semibold"
           >
-            Swap Win &amp; Alt
+            {t('交换 Win 与 Alt', 'Swap Win & Alt')}
           </button>
         </div>
       </div>
@@ -155,16 +197,16 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <div className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase font-medium">
-            KEYMAP &amp; SHORTCUT INSPECTOR
+            {t('按键映射与快捷键检查器', 'KEYMAP & SHORTCUT INSPECTOR')}
           </div>
           <h2 className="text-xl font-bold text-white mt-0.5">
-            Physical Key {keyDef ? keyDef.label : `#${selectedMatrixIdx}`}
+            {t('物理按键', 'Physical Key')} {keyDef ? keyDef.label : `#${selectedMatrixIdx}`}
           </h2>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="bg-[#1a1a1a] border border-[#333333] text-white font-mono text-xs px-3 py-1.5 rounded-lg flex items-center gap-2">
-            <span>Matrix #{selectedMatrixIdx}</span>
+            <span>{t('矩阵', 'Matrix')} #{selectedMatrixIdx}</span>
             <span className="text-zinc-500">|</span>
             <span className="text-cyan-400 font-bold">{currentLabel}</span>
           </div>
@@ -173,7 +215,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               onClick={() => onResetKey(selectedMatrixIdx)}
               className="text-xs text-rose-400 hover:text-rose-300 font-mono font-semibold"
             >
-              Reset Key
+              {t('重置按键', 'Reset Key')}
             </button>
           )}
           {onResetAll && (
@@ -181,7 +223,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               onClick={onResetAll}
               className="text-xs text-zinc-400 hover:text-white font-mono font-medium px-2 py-1 rounded bg-[#181818] border border-[#2a2a2a] hover:border-[#383838] transition-all"
             >
-              Reset All
+              {t('全部重置', 'Reset All')}
             </button>
           )}
         </div>
@@ -197,7 +239,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               : 'bg-[#161616] text-zinc-400 hover:text-white hover:bg-[#1f1f1f]'
           }`}
         >
-          Single Key Remap
+          {t('单键改键', 'Single Key Remap')}
         </button>
         <button
           onClick={() => setRemapMode('shortcut')}
@@ -207,7 +249,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               : 'bg-[#161616] text-zinc-400 hover:text-white hover:bg-[#1f1f1f]'
           }`}
         >
-          ⚡ Custom Shortcut / Combo
+          ⚡ {t('自定义快捷键 / 组合键', 'Custom Shortcut / Combo')}
         </button>
         <button
           onClick={() => setRemapMode('presets')}
@@ -217,7 +259,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               : 'bg-[#161616] text-zinc-400 hover:text-white hover:bg-[#1f1f1f]'
           }`}
         >
-          🚀 Preset Shortcuts
+          🚀 {t('预设快捷键', 'Preset Shortcuts')}
         </button>
       </div>
 
@@ -234,14 +276,14 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
                     activeCategory === cat ? 'btn-segment-active' : 'btn-segment-inactive font-medium'
                   }`}
                 >
-                  {cat}
+                  {categoryLabel(cat)}
                 </button>
               ))}
             </div>
 
             <input
               type="text"
-              placeholder="Search usage..."
+              placeholder={t('搜索键码…', 'Search usage...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="bg-[#181818] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-400 w-40"
@@ -273,7 +315,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
 
           <div className="flex items-center justify-between pt-4 border-t border-[#1c1c1c]">
             <div className="text-xs font-mono text-zinc-500">
-              Target: Key {keyDef?.label} &rarr; New Usage:{' '}
+              {t('目标：按键', 'Target: Key')} {keyDef?.label} &rarr; {t('新键码：', 'New Usage:')}{' '}
               <span className="text-white font-bold">{getUsageLabel(selectedUsage ?? currentUsage)}</span>
             </div>
 
@@ -282,7 +324,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               disabled={selectedUsage === null || selectedUsage === currentUsage}
               className="bg-white hover:bg-zinc-200 text-black font-bold px-6 py-2.5 rounded-lg text-xs disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-md"
             >
-              Apply Key Remap
+              {t('应用改键', 'Apply Key Remap')}
             </button>
           </div>
         </div>
@@ -293,7 +335,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
         <div className="space-y-6">
           <div className="bg-[#161616] border border-[#262626] rounded-xl p-4 space-y-4">
             <div className="text-xs font-semibold text-zinc-300 uppercase tracking-wider font-mono">
-              1. Select Modifiers (Hold Together)
+              1. {t('选择修饰键（同时按住）', 'Select Modifiers (Hold Together)')}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -304,7 +346,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
                   onChange={(e) => setModLCtrl(e.target.checked)}
                   className="w-4 h-4 rounded accent-cyan-400"
                 />
-                <span className="text-xs font-mono font-bold text-white">Left Ctrl</span>
+                <span className="text-xs font-mono font-bold text-white">{t('左 Ctrl', 'Left Ctrl')}</span>
               </label>
 
               <label className="flex items-center gap-2.5 bg-[#1f1f1f] p-3 rounded-lg border border-[#333] cursor-pointer hover:border-cyan-500/50 transition-all">
@@ -314,7 +356,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
                   onChange={(e) => setModLShift(e.target.checked)}
                   className="w-4 h-4 rounded accent-cyan-400"
                 />
-                <span className="text-xs font-mono font-bold text-white">Left Shift</span>
+                <span className="text-xs font-mono font-bold text-white">{t('左 Shift', 'Left Shift')}</span>
               </label>
 
               <label className="flex items-center gap-2.5 bg-[#1f1f1f] p-3 rounded-lg border border-[#333] cursor-pointer hover:border-cyan-500/50 transition-all">
@@ -324,7 +366,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
                   onChange={(e) => setModLAlt(e.target.checked)}
                   className="w-4 h-4 rounded accent-cyan-400"
                 />
-                <span className="text-xs font-mono font-bold text-white">Left Alt</span>
+                <span className="text-xs font-mono font-bold text-white">{t('左 Alt', 'Left Alt')}</span>
               </label>
 
               <label className="flex items-center gap-2.5 bg-[#1f1f1f] p-3 rounded-lg border border-[#333] cursor-pointer hover:border-cyan-500/50 transition-all">
@@ -341,7 +383,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
 
           <div className="bg-[#161616] border border-[#262626] rounded-xl p-4 space-y-3">
             <div className="text-xs font-semibold text-zinc-300 uppercase tracking-wider font-mono">
-              2. Select Trigger Key
+              2. {t('选择触发键', 'Select Trigger Key')}
             </div>
 
             <div className="flex items-center gap-3">
@@ -363,7 +405,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
           <div className="bg-cyan-950/20 border border-cyan-500/30 rounded-xl p-4 flex items-center justify-between">
             <div>
               <div className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-                Shortcut Preview
+                {t('快捷键预览', 'Shortcut Preview')}
               </div>
               <div className="text-lg font-bold font-mono text-white mt-1">
                 {formatComboLabel(encodeComboBytes(getModBitmask(), shortcutKeyUsage))}
@@ -374,7 +416,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               onClick={handleApplyShortcut}
               className="bg-cyan-400 hover:bg-cyan-300 text-black font-bold px-6 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-cyan-500/20"
             >
-              Apply Combo Shortcut
+              {t('应用组合快捷键', 'Apply Combo Shortcut')}
             </button>
           </div>
         </div>
@@ -384,8 +426,8 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
       {remapMode === 'presets' && (
         <div className="space-y-4">
           <p className="text-xs text-zinc-400">
-            Click any common productivity shortcut to map it directly to key{' '}
-            <span className="text-white font-bold">{keyDef?.label}</span>:
+            {t('点击任一常用效率快捷键，即可直接映射到按键', 'Click any common productivity shortcut to map it directly to key')}{' '}
+            <span className="text-white font-bold">{keyDef?.label}</span>{t('：', ':')}
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-60 overflow-y-auto pr-1">
@@ -396,7 +438,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
                 className="p-3 bg-[#161616] border border-[#242424] hover:border-cyan-500/60 hover:bg-[#1e1e1e] rounded-xl text-left transition-all flex flex-col justify-between group"
               >
                 <div className="text-xs font-bold text-white group-hover:text-cyan-400 transition-colors">
-                  {preset.label}
+                  {presetLabel(preset.label)}
                 </div>
                 <div className="text-[11px] font-mono text-zinc-400 mt-1 font-semibold">
                   {preset.desc}

@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { inputManager, type KeyHistoryItem, type DebugLogEntry } from '../services/inputManager';
 import { HID_USAGES, type KeyRecord } from '../types/hid';
 import { Terminal, Trash2, Zap, ShieldCheck } from 'lucide-react';
+import { t, useLang } from '../i18n';
 
 interface LiveInputWidgetProps {
   records: Map<number, KeyRecord>;
 }
 
 export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => {
+  useLang();
   const [pressedCodes, setPressedCodes] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<KeyHistoryItem[]>([]);
   const [debugLogs, setDebugLogs] = useState<DebugLogEntry[]>([]);
@@ -73,14 +75,14 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
             <span className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase font-medium">
-              LIVE INPUT VISUALIZER
+              {t('实时输入可视化', 'LIVE INPUT VISUALIZER')}
             </span>
           </div>
 
           <div className="flex items-center gap-4">
             {/* Test Mappings Toggle */}
             <label className="flex items-center gap-2 cursor-pointer select-none">
-              <span className="text-xs font-semibold text-zinc-300">Test Mappings</span>
+              <span className="text-xs font-semibold text-zinc-300">{t('测试映射', 'Test Mappings')}</span>
               <input
                 type="checkbox"
                 checked={isTestMode}
@@ -98,7 +100,7 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
               className="px-2.5 py-1 rounded bg-[#181818] border border-[#2a2a2a] text-[11px] font-mono text-zinc-400 hover:text-white flex items-center gap-1.5 transition-all"
             >
               <Terminal className="w-3 h-3 text-cyan-400" />
-              HID Debugger
+              {t('HID 调试器', 'HID Debugger')}
             </button>
           </div>
         </div>
@@ -113,15 +115,15 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
 
               {mappedCombo && mappedCombo !== formattedCombo && (
                 <div className="text-xs font-mono text-amber-400 flex items-center justify-center gap-1.5">
-                  <span>Physical {formattedCombo}</span>
+                  <span>{t('物理键', 'Physical')} {formattedCombo}</span>
                   <span>&rarr;</span>
-                  <span className="font-bold text-cyan-400">Mapped {mappedCombo}</span>
+                  <span className="font-bold text-cyan-400">{t('映射为', 'Mapped')} {mappedCombo}</span>
                 </div>
               )}
             </div>
           ) : (
             <div className="text-xs font-mono text-zinc-600 italic">
-              Press any key on physical AULA F75 keyboard...
+              {t('请按下 AULA F75 键盘上的任意键…', 'Press any key on physical AULA F75 keyboard...')}
             </div>
           )}
         </div>
@@ -129,9 +131,9 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
         {/* History Row */}
         <div className="flex items-center justify-between pt-2 border-t border-[#1a1a1a]">
           <div className="flex items-center gap-2 overflow-x-auto pr-2">
-            <span className="text-[11px] font-mono text-zinc-500 shrink-0">Recent keys:</span>
+            <span className="text-[11px] font-mono text-zinc-500 shrink-0">{t('最近按键：', 'Recent keys:')}</span>
             {history.length === 0 ? (
-              <span className="text-[11px] text-zinc-600 italic">No keypress history yet</span>
+              <span className="text-[11px] text-zinc-600 italic">{t('暂无按键记录', 'No keypress history yet')}</span>
             ) : (
               history.map((item) => (
                 <span
@@ -150,7 +152,7 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
               className="text-[11px] font-mono text-zinc-500 hover:text-zinc-300 flex items-center gap-1 shrink-0 ml-2"
             >
               <Trash2 className="w-3 h-3" />
-              Clear
+              {t('清除', 'Clear')}
             </button>
           )}
         </div>
@@ -162,14 +164,14 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
           <div className="flex items-center gap-3">
             <ShieldCheck className="w-5 h-5 text-cyan-400" />
             <div>
-              <span className="font-bold text-white">TEST MAPPINGS ACTIVE (READ-ONLY SAFE)</span>
+              <span className="font-bold text-white">{t('测试映射已开启（只读，安全）', 'TEST MAPPINGS ACTIVE (READ-ONLY SAFE)')}</span>
               <p className="text-zinc-400 text-[11px]">
-                Keypresses animate UI and verify output mappings without writing to keyboard memory.
+                {t('按键会驱动界面动画并验证输出映射，不会写入键盘存储。', 'Keypresses animate UI and verify output mappings without writing to keyboard memory.')}
               </p>
             </div>
           </div>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-            Read-Only Guard Active
+            {t('只读保护已启用', 'Read-Only Guard Active')}
           </span>
         </div>
       )}
@@ -180,14 +182,14 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
           <div className="flex items-center justify-between border-b border-[#1f1f1f] pb-3">
             <span className="text-xs font-bold text-white flex items-center gap-2">
               <Zap className="w-4 h-4 text-cyan-400" />
-              HID Input Packet Debugger (DOM / WebHID)
+              {t('HID 输入数据包调试器（DOM / WebHID）', 'HID Input Packet Debugger (DOM / WebHID)')}
             </span>
-            <span className="text-[10px] text-zinc-500">Read-Only Observer</span>
+            <span className="text-[10px] text-zinc-500">{t('只读监视', 'Read-Only Observer')}</span>
           </div>
 
           <div className="bg-[#060606] border border-[#181818] rounded-xl p-3 h-48 overflow-y-auto space-y-1 text-xs">
             {debugLogs.length === 0 ? (
-              <div className="text-zinc-600 italic">No input packets captured...</div>
+              <div className="text-zinc-600 italic">{t('尚未捕获输入数据包…', 'No input packets captured...')}</div>
             ) : (
               debugLogs.map((log, i) => (
                 <div key={i} className="flex items-center justify-between text-[11px] hover:bg-[#111111] p-1 rounded">
@@ -196,9 +198,9 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
                     [{log.source}]
                   </span>
                   <span className="text-white font-bold">{log.code}</span>
-                  <span className="text-zinc-400">key: "{log.key}"</span>
+                  <span className="text-zinc-400">{t('按键', 'key')}: "{log.key}"</span>
                   <span className="text-amber-300">
-                    {log.matrixIdx !== null && log.matrixIdx !== undefined ? `Matrix #${log.matrixIdx}` : ''}
+                    {log.matrixIdx !== null && log.matrixIdx !== undefined ? `${t('矩阵', 'Matrix')} #${log.matrixIdx}` : ''}
                   </span>
                   {log.rawHex && <span className="text-zinc-500 text-[10px]">{log.rawHex}</span>}
                 </div>

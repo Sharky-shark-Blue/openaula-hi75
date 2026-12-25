@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# agent
+agent/build/
+agent/dist/
+__pycache__/
+agent/config.json
+agent/state.json

@@ -9,12 +9,15 @@ import { Overview } from './components/Overview';
 import { LiveInputWidget } from './components/LiveInputWidget';
 import { FnWinRepairWidget } from './components/FnWinRepairWidget';
 import { RgbControlPanel } from './components/RgbControlPanel';
+import { AgentPanel } from './components/AgentPanel';
 import { webhid, PRISTINE_STAGE5_MATRIX, type WebHIDState } from './services/webhid';
 import { parseKeyRecordUsage, type KeyRecord } from './types/hid';
 import { inputManager } from './services/inputManager';
 import { rgbService } from './services/rgbService';
+import { t, useLang } from './i18n';
 
 export function App() {
+  useLang();
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [selectedMatrixIdx, setSelectedMatrixIdx] = useState<number | null>(9); // Default select 'A' (matrix 9)
   
@@ -144,7 +147,7 @@ export function App() {
   };
 
   const handleResetAll = async () => {
-    if (confirm('Reset all keys to factory stock mapping?')) {
+    if (confirm(t('确定将所有按键恢复为出厂默认映射吗？', 'Reset all keys to factory stock mapping?'))) {
       for (const [idx, rec] of hidState.records.entries()) {
         if (rec.hidUsage !== rec.originalUsage) {
           await handleApplyRemap(idx, rec.originalUsage);
@@ -203,6 +206,8 @@ export function App() {
           {activeTab === 'rgb' && (
             <RgbControlPanel isConnected={hidState.isConnected} />
           )}
+
+          {activeTab === 'agent' && <AgentPanel />}
 
           {activeTab === 'backup' && (
             <div className="space-y-6">

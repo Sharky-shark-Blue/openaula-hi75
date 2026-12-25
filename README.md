@@ -1,3 +1,43 @@
+# openaula-hi75 · Leobog Hi75 + Vibe Coding
+
+> **适用键盘 / Supported keyboard:** Leobog Hi75（有线 / wired，VID `0x258A` PID `0x010C`，model `0x9B`）
+> 其他 AULA/Leobog 同方案键盘可能部分可用，但只在 Hi75 上测试过。Only tested on the Hi75.
+
+基于 [not-ayan/openaula](https://github.com/not-ayan/openaula)（MIT）修改，新增：
+
+- 中英双语界面
+- **Vibe Coding** 标签页：把旋钮变成 Codex 思考强度调节，灯光显示 Codex 状态和进度
+- `agent/`：Windows 后台程序（Hi75Agent），接收 Codex 桌面版 / Codex CLI 的 hooks 事件，驱动灯光
+
+## Vibe Coding 功能
+
+| 位置 | 显示 |
+|---|---|
+| Esc | 思考强度：蓝→绿→黄→橙→红（low→max），音量模式为白色 |
+| F1–F12 | Codex 状态：思考 / 调用工具 / 等待确认 / 完成 / 出错 |
+| 1 ~ = | 任务进度 |
+| 旋钮 | 强度模式下调 Codex `model_reasoning_effort`，按下切换音量模式 |
+| 空闲 | 全灭 |
+
+支持：Codex 桌面版、Codex CLI。设置在本地网页 `http://127.0.0.1:7575/` 的 Vibe Coding 页里用开关调整。
+
+### 安装（Windows）
+
+1. 运行 `agent/` 下打包好的 `Hi75Agent.exe`（或 `pip install hidapi pycaw pystray` 后运行 `agent/install.bat`）
+2. 程序会自动写入 Codex hooks、快捷键并设置开机自启
+3. 重启一次 Codex 桌面版
+
+自行打包：`cd agent && pyinstaller Hi75Agent.spec`
+
+## Credits / 致谢
+
+- 网页配置器基于 [openaula](https://github.com/not-ayan/openaula) by not-ayan（MIT License）
+- 灯效协议信息（自定义逐键灯效 ID）参考了 OpenSynapse 的 `leobog.go`，未复制其代码
+
+---
+
+以下为上游 openaula 原 README / Original upstream README:
+
 # AULA F75 WebHID Configurator & Diagnostic Toolkit
 https://openaula.vercel.app/
 

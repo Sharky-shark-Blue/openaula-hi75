@@ -1,4 +1,5 @@
 import React from 'react';
+import { t, useLang } from '../i18n';
 
 interface OverviewProps {
   isConnected: boolean;
@@ -13,6 +14,7 @@ export const Overview: React.FC<OverviewProps> = ({
   onConnect,
   keyboardElement,
 }) => {
+  useLang();
   return (
     <div className="space-y-6">
       {/* Top Hero Layout - Split (Left Hero Canvas / Right Stat Stack) */}
@@ -28,7 +30,7 @@ export const Overview: React.FC<OverviewProps> = ({
 
           <div className="relative z-10 flex items-center justify-between">
             <span className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase font-medium">
-              HARDWARE MATRIX VIEW
+              {t('硬件矩阵视图', 'HARDWARE MATRIX VIEW')}
             </span>
 
             {!isConnected && (
@@ -36,7 +38,7 @@ export const Overview: React.FC<OverviewProps> = ({
                 onClick={onConnect}
                 className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-black font-bold text-xs transition-all shadow-md"
               >
-                Connect HID
+                {t('连接 HID', 'Connect HID')}
               </button>
             )}
           </div>
@@ -58,35 +60,35 @@ export const Overview: React.FC<OverviewProps> = ({
           {/* Card 1: KEYBOARD LAYOUT */}
           <div className="space-y-1 border-b border-[#1f1f1f] pb-5">
             <div className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase font-medium">
-              KEYBOARD LAYOUT
+              {t('键盘布局', 'KEYBOARD LAYOUT')}
             </div>
             <div className="text-3xl font-extrabold text-white">75% ANSI</div>
             <div className="text-[11px] text-zinc-500 mt-1">
-              80 Physical Key Caps + Rotary Volume Knob
+              {t('80 个物理键帽 + 旋转音量旋钮', '80 Physical Key Caps + Rotary Volume Knob')}
             </div>
           </div>
 
           {/* Card 2: FIRMWARE / MODIFIED COUNT */}
           <div className="space-y-1 border-b border-[#1f1f1f] pb-5">
             <div className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase font-medium">
-              FIRMWARE
+              {t('固件', 'FIRMWARE')}
             </div>
             <div className="text-xl font-extrabold text-white">v1.2</div>
             <div className="text-[11px] text-zinc-500">
-              {modifiedCount > 0 ? `${modifiedCount} remapped keys active` : 'Stock factory state (0 custom keys)'}
+              {modifiedCount > 0 ? t(`已启用 ${modifiedCount} 个改键`, `${modifiedCount} remapped keys active`) : t('出厂默认状态（0 个自定义按键）', 'Stock factory state (0 custom keys)')}
             </div>
           </div>
 
           {/* Card 3: CONNECTION */}
           <div className="space-y-1">
             <div className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase font-medium">
-              CONNECTION
+              {t('连接', 'CONNECTION')}
             </div>
             <div className="text-xl font-extrabold text-white">
-              {isConnected ? 'Wired USB' : 'Disconnected'}
+              {isConnected ? t('有线 USB', 'Wired USB') : t('未连接', 'Disconnected')}
             </div>
             <div className="text-[11px] text-zinc-500 font-mono">
-              {isConnected ? 'VID 0x258A : PID 0x010C' : 'Click Connect to attach WebHID'}
+              {isConnected ? 'VID 0x258A : PID 0x010C' : t('点击“连接”以接入 WebHID', 'Click Connect to attach WebHID')}
             </div>
           </div>
         </div>

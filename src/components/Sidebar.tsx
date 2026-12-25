@@ -1,5 +1,6 @@
 import React from 'react';
-import { LayoutDashboard, ShieldAlert, Terminal, Palette } from 'lucide-react';
+import { LayoutDashboard, ShieldAlert, Terminal, Palette, Bot } from 'lucide-react';
+import { t, useLang } from '../i18n';
 
 interface SidebarProps {
   activeTab: string;
@@ -16,11 +17,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   deviceName,
   onConnect,
 }) => {
+  useLang();
   const navItems = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'rgb', label: 'RGB Lighting', icon: Palette },
-    { id: 'backup', label: 'Backup & Recovery', icon: ShieldAlert },
-    { id: 'logs', label: 'Diagnostics', icon: Terminal },
+    { id: 'overview', label: t('概览', 'Overview'), icon: LayoutDashboard },
+    { id: 'rgb', label: t('RGB 灯效', 'RGB Lighting'), icon: Palette },
+    { id: 'agent', label: 'Vibe Coding', icon: Bot },
+    { id: 'backup', label: t('备份与恢复', 'Backup & Recovery'), icon: ShieldAlert },
+    { id: 'logs', label: t('诊断', 'Diagnostics'), icon: Terminal },
   ];
 
   return (
@@ -36,7 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* CONNECTED DEVICE Card */}
         <div className="space-y-2.5">
           <div className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase px-1 font-medium">
-            CONNECTED DEVICE
+            {t('已连接设备', 'CONNECTED DEVICE')}
           </div>
 
           <div
@@ -57,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
 
             <p className="text-[11px] text-zinc-400 pl-4 font-normal">
-              {isConnected ? 'AULA - Connected' : 'Click to Connect'}
+              {isConnected ? t('AULA - 已连接', 'AULA - Connected') : t('点击连接', 'Click to Connect')}
             </p>
           </div>
         </div>
@@ -91,9 +94,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Bottom Footer Info */}
       <div className="space-y-1 pt-6 px-1 border-t border-[#141414]">
-        <p className="text-[10px] text-zinc-600 font-mono">Interface concept</p>
+        <p className="text-[10px] text-zinc-600 font-mono">{t('界面概念', 'Interface concept')}</p>
         <p className="text-xs text-zinc-400 hover:text-white cursor-pointer transition-colors">
-          Back to website
+          {t('返回网站', 'Back to website')}
         </p>
       </div>
     </aside>

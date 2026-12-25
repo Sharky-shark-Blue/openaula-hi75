@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AULA_F75_LAYOUT, HID_USAGES, formatComboLabel, type KeyDefinition, type KeyRecord, type RgbConfigState } from '../types/hid';
 import { inputManager } from '../services/inputManager';
 import { rgbService } from '../services/rgbService';
+import { t, useLang } from '../i18n';
 
 interface KeyboardGridProps {
   selectedMatrixIdx: number | null;
@@ -14,6 +15,7 @@ export const KeyboardGrid: React.FC<KeyboardGridProps> = ({
   onSelectKey,
   records,
 }) => {
+  useLang();
   const rows = [0, 1, 2, 3, 4, 5];
   const [pressedIndices, setPressedIndices] = useState<Set<number>>(new Set());
   const [rgbState, setRgbState] = useState<RgbConfigState>(rgbService.getState());
@@ -34,7 +36,7 @@ export const KeyboardGrid: React.FC<KeyboardGridProps> = ({
   const getUsageLabel = (hidUsage: number) => {
     const found = HID_USAGES.find((u) => u.usage === hidUsage);
     if (found) return found.label;
-    if (hidUsage === 0) return 'None';
+    if (hidUsage === 0) return t('无', 'None');
     return `0x${hidUsage.toString(16).toUpperCase()}`;
   };
 

@@ -20,12 +20,80 @@ import {
   type KeyDefinition,
 } from '../types/hid';
 import { rgbService } from '../services/rgbService';
+import { t, useLang } from '../i18n';
+
+// Chinese display labels, resolved with t() at render time (ids/keys stay unchanged for logic)
+const EFFECT_NAME_ZH: Record<number, string> = {
+  0: '关闭 / 休眠',
+  1: '静态单色',
+  2: '呼吸',
+  3: '彩虹波浪',
+  4: '光谱',
+  5: '雨滴',
+  7: '涟漪',
+  8: '星光',
+  10: '贪吃蛇',
+  11: '极光',
+  12: '触发响应',
+  13: '跑马灯',
+  15: '环形波浪',
+  16: '垂直下落',
+  17: '中心涟漪',
+};
+
+const EFFECT_DESC_ZH: Record<number, string> = {
+  0: '完全关闭所有键盘 LED',
+  1: '所有按键统一显示单一颜色',
+  2: '以所选颜色或随机颜色平滑呼吸闪烁',
+  3: '流畅的多彩光谱波浪扫过所有按键',
+  4: '全键盘循环渐变光谱色彩',
+  5: '数字雨滴沿键盘列向下滴落',
+  7: '从按下的按键向外扩散的圆形水波',
+  8: '键盘上随机闪烁的星光',
+  10: '在各行间蜿蜒穿行的发光轨迹',
+  11: '变幻的北极光氛围波浪',
+  12: '按下的按键瞬间点亮后渐隐',
+  13: '平滑移动的跑马灯光带',
+  15: '从中心向外辐射的同心圆波浪',
+  16: '自上而下层叠的光波',
+  17: '从中心向两侧扩散的脉冲水平波',
+};
+
+const CATEGORY_LABEL_ZH: Record<string, string> = {
+  all: '全部',
+  motion: '动态',
+  reactive: '触发',
+  ambient: '氛围',
+  static: '静态',
+};
+
+const PRESET_LABEL_ZH: Record<string, string> = {
+  '#00e5ff': '赛博青',
+  '#0066ff': '纯蓝',
+  '#00ff66': '矩阵绿',
+  '#ff007f': '霓虹洋红',
+  '#ffb300': '琥珀金',
+  '#ffffff': '纯白',
+  '#7000ff': '皇家紫',
+  '#ff1744': '深红',
+  '#ff6d00': '亮橙',
+  '#00d4ff': '冰蓝',
+};
+
+const effectName = (effect?: RgbHardwareEffect): string | undefined =>
+  effect ? t(EFFECT_NAME_ZH[effect.id] ?? effect.name, effect.name) : undefined;
+const effectDesc = (effect: RgbHardwareEffect): string =>
+  t(EFFECT_DESC_ZH[effect.id] ?? effect.description, effect.description);
+const categoryLabel = (cat: string): string => t(CATEGORY_LABEL_ZH[cat] ?? cat, cat);
+const presetLabel = (preset: { label: string; hex: string }): string =>
+  t(PRESET_LABEL_ZH[preset.hex.toLowerCase()] ?? preset.label, preset.label);
 
 interface RgbControlPanelProps {
   isConnected: boolean;
 }
 
 export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected }) => {
+  useLang();
   const [rgbState, setRgbState] = useState<RgbConfigState>(rgbService.getState());
   const [activeTab, setActiveTab] = useState<'effects' | 'perKey' | 'stream'>('effects');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -213,13 +281,13 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
   };
 
   const handleSaveToFlash = async () => {
-    setSaveStatus('Saving...');
+    setSaveStatus(t('正在保存…', 'Saving...'));
     const ok = await rgbService.applyPerKeyPlanar(rgbState.perKeyColors);
     if (ok) {
-      setSaveStatus('Saved to Keyboard Memory!');
+      setSaveStatus(t('已保存到键盘存储！', 'Saved to Keyboard Memory!'));
       setTimeout(() => setSaveStatus(null), 2500);
     } else {
-      setSaveStatus('Save failed');
+      setSaveStatus(t('保存失败', 'Save failed'));
       setTimeout(() => setSaveStatus(null), 2500);
     }
   };
@@ -252,15 +320,17 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-cyan-400" />
               <h2 className="text-xl font-bold text-white tracking-tight">
-                RGB Lighting & Atmosphere
+                {t('RGB 灯光与氛围', 'RGB Lighting & Atmosphere')}
               </h2>
               <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-950/70 border border-cyan-800/60 text-cyan-300">
-                WebHID Protocol
+                {t('WebHID 协议', 'WebHID Protocol')}
               </span>
             </div>
             <p className="text-xs text-zinc-400 max-w-xl">
-              Real-time hardware effects, custom per-key planar RGB painting, side underglow control,
-              and 25 FPS direct mode software animations.
+              {t(
+                '实时硬件灯效、自定义逐键 RGB 绘制、侧边底光控制，以及 25 FPS 直连模式软件动画。',
+                'Real-time hardware effects, custom per-key planar RGB painting, side underglow control, and 25 FPS direct mode software animations.'
+              )}
             </p>
           </div>
 
@@ -276,21 +346,21 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
               />
               <div>
                 <div className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">
-                  Active Mode
+                  {t('当前模式', 'Active Mode')}
                 </div>
                 <div className="font-semibold text-zinc-200">
                   {rgbState.activeSoftwareAnim
-                    ? `Streaming: ${rgbState.activeSoftwareAnim.toUpperCase()}`
+                    ? t(`推流中：${rgbState.activeSoftwareAnim.toUpperCase()}`, `Streaming: ${rgbState.activeSoftwareAnim.toUpperCase()}`)
                     : rgbState.customMode
-                    ? 'Per-Key Custom Map'
+                    ? t('逐键自定义灯效', 'Per-Key Custom Map')
                     : rgbState.effectId === 0
-                    ? 'LEDs Off'
-                    : `${activeEffectObj?.name || 'Rainbow Wave'}${
+                    ? t('LED 已关闭', 'LEDs Off')
+                    : `${effectName(activeEffectObj) || t('彩虹波浪', 'Rainbow Wave')}${
                         activeEffectObj?.hasColor
                           ? rgbState.colorful
-                            ? ' • Spectrum Cycle'
-                            : ' • Single Color'
-                          : ' • Rainbow Spectrum'
+                            ? t(' • 光谱循环', ' • Spectrum Cycle')
+                            : t(' • 单色', ' • Single Color')
+                          : t(' • 彩虹光谱', ' • Rainbow Spectrum')
                       }`}
                 </div>
               </div>
@@ -299,7 +369,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
             {isConnected && (
               <button
                 onClick={() => rgbService.readDeviceConfig()}
-                title="Sync from Keyboard"
+                title={t('从键盘同步', 'Sync from Keyboard')}
                 className="p-2.5 rounded-xl bg-[#141414] hover:bg-[#1a1a1a] border border-[#2a2a2a] text-zinc-400 hover:text-white transition-all"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -319,7 +389,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
-            Hardware Effects ({AULA_RGB_EFFECTS.length})
+            {t('硬件灯效', 'Hardware Effects')} ({AULA_RGB_EFFECTS.length})
           </button>
 
           <button
@@ -331,7 +401,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
             }`}
           >
             <Palette className="w-3.5 h-3.5" />
-            Per-Key RGB Painter
+            {t('逐键 RGB 绘制', 'Per-Key RGB Painter')}
           </button>
 
           <button
@@ -343,7 +413,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
             }`}
           >
             <Flame className="w-3.5 h-3.5" />
-            Software Stream Animations
+            {t('软件推流动画', 'Software Stream Animations')}
           </button>
         </div>
       </div>
@@ -368,13 +438,13 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                         : 'text-zinc-500 hover:text-zinc-300 hover:bg-[#141414]'
                     }`}
                   >
-                    {cat}
+                    {categoryLabel(cat)}
                   </button>
                 ))}
               </div>
 
               <span className="text-[11px] text-zinc-500 font-mono">
-                {filteredEffects.length} Effects Available
+                {t(`共 ${filteredEffects.length} 种灯效可用`, `${filteredEffects.length} Effects Available`)}
               </span>
             </div>
 
@@ -398,7 +468,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                     <div className="flex items-start justify-between">
                       <div className="space-y-0.5">
                         <span className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
-                          {effect.name}
+                          {effectName(effect)}
                         </span>
                         <div className="text-[9px] uppercase font-mono text-zinc-500">
                           ID 0x{effect.id.toString(16).padStart(2, '0').toUpperCase()}
@@ -409,13 +479,13 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                         <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#06b6d4]" />
                       ) : (
                         <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-500">
-                          {effect.category}
+                          {categoryLabel(effect.category)}
                         </span>
                       )}
                     </div>
 
                     <p className="text-[10px] text-zinc-400 line-clamp-1 leading-tight">
-                      {effect.description}
+                      {effectDesc(effect)}
                     </p>
                   </div>
                 );
@@ -430,12 +500,12 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
               <div className="flex items-center justify-between pb-2 border-b border-[#1c1c1c]">
                 <div className="flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-cyan-400" />
-                  <h3 className="text-sm font-bold text-white">Dynamics & Speed</h3>
+                  <h3 className="text-sm font-bold text-white">{t('动态与速度', 'Dynamics & Speed')}</h3>
                 </div>
 
                 <button
                   onClick={handleTurnOffLeds}
-                  title="Turn off keyboard LEDs"
+                  title={t('关闭键盘 LED', 'Turn off keyboard LEDs')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1.5 transition-all border ${
                     rgbState.effectId === 0
                       ? 'bg-red-500/20 text-red-400 border-red-500/40'
@@ -443,7 +513,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                   }`}
                 >
                   <Power className="w-3 h-3" />
-                  {rgbState.effectId === 0 ? 'LEDs Off' : 'Turn Off'}
+                  {rgbState.effectId === 0 ? t('LED 已关闭', 'LEDs Off') : t('关闭', 'Turn Off')}
                 </button>
               </div>
 
@@ -451,7 +521,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
               <div className="space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-400 flex items-center gap-1.5">
-                    <Sun className="w-3.5 h-3.5 text-amber-400" /> Brightness
+                    <Sun className="w-3.5 h-3.5 text-amber-400" /> {t('亮度', 'Brightness')}
                   </span>
                   <span className="font-mono text-cyan-400 font-semibold">
                     {rgbState.brightness * 25}%
@@ -467,10 +537,10 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                   className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none"
                 />
                 <div className="flex justify-between text-[10px] text-zinc-600 font-mono">
-                  <span>Level 1 (25%)</span>
-                  <span>Level 2 (50%)</span>
-                  <span>Level 3 (75%)</span>
-                  <span>Level 4 (100%)</span>
+                  <span>{t('1 档（25%）', 'Level 1 (25%)')}</span>
+                  <span>{t('2 档（50%）', 'Level 2 (50%)')}</span>
+                  <span>{t('3 档（75%）', 'Level 3 (75%)')}</span>
+                  <span>{t('4 档（100%）', 'Level 4 (100%)')}</span>
                 </div>
               </div>
 
@@ -478,10 +548,10 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
               <div className="space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-400 flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 text-cyan-400" /> Effect Speed
+                    <Zap className="w-3.5 h-3.5 text-cyan-400" /> {t('灯效速度', 'Effect Speed')}
                   </span>
                   <span className="font-mono text-cyan-400 font-semibold">
-                    Level {rgbState.speed + 1} / 5
+                    {t(`${rgbState.speed + 1} / 5 档`, `Level ${rgbState.speed + 1} / 5`)}
                   </span>
                 </div>
                 <input
@@ -494,10 +564,10 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                   className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none"
                 />
                 <div className="flex justify-between text-[10px] text-zinc-600 font-mono">
-                  <span>Slow</span>
-                  <span>Normal</span>
-                  <span>Fast</span>
-                  <span>Extreme</span>
+                  <span>{t('慢', 'Slow')}</span>
+                  <span>{t('正常', 'Normal')}</span>
+                  <span>{t('快', 'Fast')}</span>
+                  <span>{t('极速', 'Extreme')}</span>
                 </div>
               </div>
 
@@ -506,26 +576,26 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-zinc-200 block">
-                      Spectrum / Random Multi-Color
+                      {t('光谱 / 随机多彩', 'Spectrum / Random Multi-Color')}
                     </span>
                     {activeEffectObj?.hasColor === false ? (
                       <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                        Fixed Rainbow
+                        {t('固定彩虹', 'Fixed Rainbow')}
                       </span>
                     ) : rgbState.colorful ? (
                       <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                        Rainbow Cycle
+                        {t('彩虹循环', 'Rainbow Cycle')}
                       </span>
                     ) : (
                       <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        Single Color
+                        {t('单色', 'Single Color')}
                       </span>
                     )}
                   </div>
                   <span className="text-[10px] text-zinc-500">
                     {activeEffectObj?.hasColor === false
-                      ? 'This hardware effect only supports rainbow colors'
-                      : 'Toggle between animated spectrum and single chosen color'}
+                      ? t('此硬件灯效仅支持彩虹色', 'This hardware effect only supports rainbow colors')
+                      : t('在动态光谱与所选单色之间切换', 'Toggle between animated spectrum and single chosen color')}
                   </span>
                 </div>
                 <button
@@ -554,7 +624,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                 <div className="flex items-center gap-2">
                   <Palette className="w-4 h-4 text-pink-400" />
                   <h3 className="text-sm font-bold text-white">
-                    {activeEffectObj?.name || 'Effect'} Color
+                    {t(`${effectName(activeEffectObj) || '灯效'}颜色`, `${effectName(activeEffectObj) || 'Effect'} Color`)}
                   </h3>
                 </div>
                 {!rgbState.colorful ? (
@@ -563,18 +633,21 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                       className="w-2 h-2 rounded-full shadow-[0_0_6px_currentColor]"
                       style={{ backgroundColor: rgbState.staticColor }}
                     />
-                    Active Color
+                    {t('当前颜色', 'Active Color')}
                   </span>
                 ) : (
                   <span className="text-[10px] font-mono text-zinc-500 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded-full">
-                    Spectrum Active
+                    {t('光谱已启用', 'Spectrum Active')}
                   </span>
                 )}
               </div>
 
               {activeEffectObj?.hasColor === false && (
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] leading-snug">
-                  <strong>{activeEffectObj.name}</strong> uses fixed multi-color hardware shaders. Selecting a color below will smoothly switch to <strong>Breathing</strong> mode in your chosen color.
+                  <strong>{effectName(activeEffectObj)}</strong>
+                  {t('使用固定的多彩硬件着色效果。在下方选择颜色后，将平滑切换为所选颜色的', ' uses fixed multi-color hardware shaders. Selecting a color below will smoothly switch to ')}
+                  <strong>{t('呼吸', 'Breathing')}</strong>
+                  {t('模式。', ' mode in your chosen color.')}
                 </div>
               )}
 
@@ -588,7 +661,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                     <button
                       key={preset.hex}
                       onClick={() => handleStaticColorSelect(preset.hex)}
-                      title={`${preset.label} (${preset.hex})`}
+                      title={`${presetLabel(preset)} (${preset.hex})`}
                       className={`w-full aspect-square rounded-xl transition-all relative group flex items-center justify-center border hover:scale-105 ${
                         isMatch
                           ? 'border-white ring-2 ring-white/30 shadow-lg'
@@ -640,7 +713,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
           <div className="bg-[#101010] border border-[#222222] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             {/* Brush Color Picker */}
             <div className="flex items-center gap-3">
-              <span className="text-xs text-zinc-400 font-semibold">Active Brush:</span>
+              <span className="text-xs text-zinc-400 font-semibold">{t('当前画笔：', 'Active Brush:')}</span>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -676,35 +749,35 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                 onClick={handleFillAll}
                 className="px-3 py-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] border border-[#2a2a2a] text-xs font-semibold text-zinc-300 hover:text-white transition-all"
               >
-                Fill All
+                {t('全部填充', 'Fill All')}
               </button>
 
               <button
                 onClick={handleGamerPreset}
                 className="px-3 py-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] border border-[#2a2a2a] text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-all"
               >
-                WASD Gamer Map
+                {t('WASD 游戏配色', 'WASD Gamer Map')}
               </button>
 
               <button
                 onClick={handleRainbowGradient}
                 className="px-3 py-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] border border-[#2a2a2a] text-xs font-semibold text-amber-400 hover:text-amber-300 transition-all"
               >
-                Rainbow Spectrum
+                {t('彩虹光谱', 'Rainbow Spectrum')}
               </button>
 
               <button
                 onClick={handleClearAll}
                 className="px-3 py-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] border border-[#2a2a2a] text-xs font-semibold text-red-400 hover:text-red-300 transition-all flex items-center gap-1.5"
               >
-                <RotateCcw className="w-3 h-3" /> Clear
+                <RotateCcw className="w-3 h-3" /> {t('清除', 'Clear')}
               </button>
 
               <button
                 onClick={handleSaveToFlash}
                 className="px-4 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
               >
-                <Check className="w-3.5 h-3.5" /> Save to Keyboard
+                <Check className="w-3.5 h-3.5" /> {t('保存到键盘', 'Save to Keyboard')}
               </button>
             </div>
           </div>
@@ -718,7 +791,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
           {/* Interactive Keyboard Canvas */}
           <div className="bg-[#0b0b0b] border border-[#222222] rounded-2xl p-6 flex flex-col items-center justify-center space-y-4 shadow-2xl">
             <div className="text-[11px] text-zinc-500 font-mono text-center">
-              Click any key below to paint it with the active brush color. Keys light up in real time.
+              {t('点击下方任意按键，即可用当前画笔颜色为其着色，按键会实时点亮。', 'Click any key below to paint it with the active brush color. Keys light up in real time.')}
             </div>
 
             <div className="w-full flex flex-col items-center justify-center space-y-2 py-4 select-none">
@@ -803,11 +876,13 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <Flame className="w-5 h-5 text-orange-400" />
-                  Software-Driven Animation Engine
+                  {t('软件驱动动画引擎', 'Software-Driven Animation Engine')}
                 </h3>
                 <p className="text-xs text-zinc-400 max-w-xl">
-                  Stream high-framerate dynamic lighting frames directly to your keyboard via WebHID
-                  Feature Reports (Dual Planar CMD 0x06 & Direct CMD 0x08 with automated keepalive heartbeat).
+                  {t(
+                    '通过 WebHID Feature Report 将高帧率动态灯光帧直接推送到键盘（双平面 CMD 0x06 与直连 CMD 0x08，带自动保活心跳）。',
+                    'Stream high-framerate dynamic lighting frames directly to your keyboard via WebHID Feature Reports (Dual Planar CMD 0x06 & Direct CMD 0x08 with automated keepalive heartbeat).'
+                  )}
                 </p>
               </div>
 
@@ -816,7 +891,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                   onClick={() => rgbService.stopSoftwareAnimation()}
                   className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md"
                 >
-                  <Power className="w-3.5 h-3.5" /> Stop Stream
+                  <Power className="w-3.5 h-3.5" /> {t('停止推流', 'Stop Stream')}
                 </button>
               )}
             </div>
@@ -826,26 +901,26 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
               {[
                 {
                   id: 'matrix' as const,
-                  title: 'Matrix Code Rain',
-                  desc: 'Cascading digital streams in cyber hacker emerald green.',
+                  title: t('矩阵代码雨', 'Matrix Code Rain'),
+                  desc: t('赛博黑客风翠绿色数字流倾泻而下。', 'Cascading digital streams in cyber hacker emerald green.'),
                   color: '#00ff66',
                 },
                 {
                   id: 'rainbow' as const,
-                  title: 'Smooth Prism Sweep',
-                  desc: '60 FPS ultra-fluid rainbow wave across all physical keys.',
+                  title: t('流畅棱镜扫光', 'Smooth Prism Sweep'),
+                  desc: t('60 FPS 超流畅彩虹波浪扫过所有物理按键。', '60 FPS ultra-fluid rainbow wave across all physical keys.'),
                   color: '#00e5ff',
                 },
                 {
                   id: 'pulse' as const,
-                  title: 'Bioluminescent Pulse',
-                  desc: 'Sine-wave breathing pulse matched to your chosen color.',
+                  title: t('生物荧光脉动', 'Bioluminescent Pulse'),
+                  desc: t('以所选颜色进行正弦波呼吸脉动。', 'Sine-wave breathing pulse matched to your chosen color.'),
                   color: rgbState.staticColor || '#ff007f',
                 },
                 {
                   id: 'fire' as const,
-                  title: 'Inferno Embers',
-                  desc: 'Flickering thermal heat rising from the bottom row upward.',
+                  title: t('炼狱余烬', 'Inferno Embers'),
+                  desc: t('闪烁的热浪从底排向上升腾。', 'Flickering thermal heat rising from the bottom row upward.'),
                   color: '#ff4500',
                 },
               ].map((anim) => {
@@ -882,7 +957,7 @@ export const RgbControlPanel: React.FC<RgbControlPanelProps> = ({ isConnected })
                           : 'bg-[#1e1e1e] hover:bg-[#282828] text-white border border-[#333333]'
                       }`}
                     >
-                      {isActive ? 'Active Streaming' : 'Launch Animation'}
+                      {isActive ? t('正在推流', 'Active Streaming') : t('启动动画', 'Launch Animation')}
                     </button>
                   </div>
                 );
